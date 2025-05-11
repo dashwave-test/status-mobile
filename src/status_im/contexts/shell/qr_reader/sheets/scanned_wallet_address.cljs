@@ -23,6 +23,15 @@
                  :label          (utils/get-shortened-address address)}
      :stack-id  :wallet-select-address}]))
 
+(defn- send-to-address-with-amount
+  [address amount]
+  (rf/dispatch
+   [:wallet/init-send-flow-for-address-with-amount
+    {:address   address:amount amount
+     :recipient {:recipient-type :address
+                 :label          (utils/get-shortened-address address)}
+     :stack-id  :wallet-select-address}]))
+
 (defn view
   [address]
   [:<>
@@ -36,6 +45,25 @@
        :accessibility-label :send-asset
        :label               (i18n/label :t/send-to-this-address)
        :on-press            #(send-to-address address)}
+      (when (ff/enabled? :ff/wallet.saved-addresses)
+        {:icon                :i/save
+         :accessibility-label :save-address
+         :label               (i18n/label :t/save-address)
+         :on-press            #(js/alert "feature not implemented")})]]]])
+
+(defn view-with-amount
+  [address amount]
+  [:<>
+   [quo/drawer-top {:title address :type :address}]
+   [quo/action-drawer
+    [[{:icon                :i/copy
+       :accessibility-label :send-asset
+       :label               (i18n/label :t/copy-address)
+       :on-press            #(copy-address address)}
+      {:icon                :i/send
+       :accessibility-label :send-asset
+       :label               (i18n/label :t/send-to-this-address-with-amount)
+       :on-press            #(send-to-address-with-amount address amount)}
       (when (ff/enabled? :ff/wallet.saved-addresses)
         {:icon                :i/save
          :accessibility-label :save-address

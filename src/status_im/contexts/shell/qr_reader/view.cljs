@@ -11,7 +11,8 @@
             [utils.address :as utils-address]
             [utils.debounce :as debounce]
             [utils.i18n :as i18n]
-            [utils.url :as url]))
+            [utils.url :as url]
+            [utils.ethereum.eip.eip681 :as eip681]))
 
 (def invalid-qr-toast
   {:type  :negative
@@ -81,10 +82,11 @@
       (debounce/debounce-and-dispatch [:shell/change-tab :screen/wallet-stack] 300))
 
     (utils-address/eip-681-address? scanned-text)
-    (do
-      (debounce/debounce-and-dispatch [:generic-scanner/scan-success
-                                       (utils-address/eip-681-address->eth-address scanned-text)]
-                                      300)
+    (let [parsed-uri (eip681/parse-uri scanned-text)
+          address (:address parsed-uri)
+          amount (:value parsed-uri)]
+      (debounce/debounce-and-dispatch 
+       [:generic-scanner/scan-success-with-amount {:address address :amount amount}] 300)
       (debounce/debounce-and-dispatch [:shell/change-tab :screen/wallet-stack] 300))
 
     (pairing-qr-code? scanned-text)

@@ -142,6 +142,12 @@
       eip681/parse-uri
       :address))
 
+(defn eip-681-get-amount
+  [eip-681-address]
+  (-> eip-681-address
+      eip681/parse-uri
+      :value))
+
 (defn supported-address->eth-address
   [address]
   (cond

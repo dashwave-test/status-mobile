@@ -163,6 +163,40 @@
                             :flow-id        :wallet-send-flow}])}]]]})))
 
 (rf/reg-event-fx
+ :wallet/init-send-flow-for-address-with-amount
+ (fn [{:keys [db]} [{:keys [recipient address amount stack-id]}]]
+   (let [address                 (utils.address/extract-address-without-chains-info address)
+         wallet-accounts         (vals (get-in db [:wallet :accounts]))
+         default-account-address (some #(when (:default-account? %) (:address %))
+                                       wallet-accounts)
+         multiple-accounts?      (-> (filter :operable? wallet-accounts)
+                                     count
+                                     (> 1))]
+     {:db (cond-> (update-in db [:wallet :ui] dissoc :send)
+            (not multiple-accounts?)
+            (assoc-in [:wallet :current-viewing-account-address] default-account-address)
+
+            :always
+            (update-in
+             db-path/send
+             assoc
+             :general-flow? true
+             :recipient     (or recipient address)
+             :to-address    address
+             :amount        amount))
+      :fx [[:dispatch [:hide-bottom-sheet]]
+           [:dispatch [:shell/change-tab :screen/wallet-stack]]
+           [:dispatch [:pop-to-root :screen/shell-stack]]
+           [:dispatch-later
+            [{:ms       600
+              :dispatch (if multiple-accounts?
+                          [:open-modal :screen/wallet.select-from]
+                          [:wallet/wizard-navigate-forward
+                           {:current-screen stack-id
+                            :start-flow?    true
+                            :flow-id        :wallet-send-flow}])}]]]})))
+
+(rf/reg-event-fx
  :wallet/select-send-address
  (fn [{:keys [db]} [{:keys [address recipient stack-id start-flow?]}]]
    (let [address          (utils.address/extract-address-without-chains-info address)
@@ -226,7 +260,7 @@
               token-data   (update-in db-path/send
                                       #(assoc %
                                               :token              (assoc token-data
-                                                                         :supported-networks
+                                                :supported-networks
                                                                          (network-utils/network-list
                                                                           token-data
                                                                           network-details))
