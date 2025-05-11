@@ -17,6 +17,7 @@
       [:community-color [:or :string :schema.common/customization-color]]
       [:role {:optional true} [:maybe :string]]
       [:satisfied? :boolean]
+      [:networks-not-supported? {:optional true} [:maybe :boolean]]
       [:on-press fn?]
       [:on-press-info fn?]]]]
    :any])

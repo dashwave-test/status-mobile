@@ -5,6 +5,7 @@
             [quo.components.community.community-token-gating.style :as style]
             [quo.components.dividers.divider-label.view :as divider-label]
             [quo.components.icon :as icon]
+            [quo.components.info.info-message.view :as info-message]
             [quo.components.markdown.text :as text]
             [quo.components.tags.collectible-tag.view :as collectible-tag]
             [quo.components.tags.token-tag.view :as token-tag]
@@ -50,7 +51,7 @@
        (string/lower-case (i18n/label :t/or))]])])
 
 (defn- view-internal
-  [{:keys [tokens community-color role satisfied? on-press on-press-info]}]
+  [{:keys [tokens community-color role satisfied? on-press on-press-info networks-not-supported?]}]
   (let [theme            (quo.context/use-theme)
         last-token-index (dec (count tokens))]
     [rn/view {:style (style/container theme)}
@@ -66,10 +67,18 @@
        [icon/icon :i/info
         {:color               (colors/theme-colors colors/neutral-50 colors/neutral-40 theme)
          :accessibility-label :community-token-gating-info}]]]
-     [text/text
-      {:size  :paragraph-2
-       :style style/you-hodl}
-      (i18n/label (if satisfied? :t/you-hodl :t/you-must-hold))]
+     
+     (if networks-not-supported?
+       [info-message/view
+        {:status :warning
+         :icon   :i/alert
+         :container-style {:margin-top 8 :margin-bottom 8}}
+        (i18n/label :t/token-on-disabled-network)]
+       [text/text
+        {:size  :paragraph-2
+         :style style/you-hodl}
+        (i18n/label (if satisfied? :t/you-hodl :t/you-must-hold))])
+     
      (map-indexed (fn [index tokens-item]
                     ^{:key (str role "-tokens-" index)}
                     [tokens-row
@@ -77,13 +86,14 @@
                       :theme    theme
                       :divider? (= index last-token-index)}])
                   tokens)
+     
      [button/button
       {:on-press            on-press
        :container-style     style/join-button
        :accessibility-label :join-community-button
        :customization-color community-color
-       :disabled?           (not satisfied?)
-       :icon-left           (if satisfied? :i/unlocked :i/locked)}
+       :disabled?           (or (not satisfied?) networks-not-supported?)
+       :icon-left           (if (and satisfied? (not networks-not-supported?)) :i/unlocked :i/locked)}
       (i18n/label :t/request-to-join)]]))
 
 (def view (schema/instrument #'view-internal component-schema/?schema))

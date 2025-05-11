@@ -85,7 +85,14 @@
     (cond
       networks-not-supported?
       [rn/view {:style (style/request-to-join-button tags?)}
-       [quo/text (i18n/label :t/network-not-supported)]]
+       [quo/community-token-gating
+        {:role                   (i18n/label :t/member)
+         :tokens                 tokens
+         :community-color        color
+         :satisfied?             false
+         :networks-not-supported? true
+         :on-press               on-request-access-press
+         :on-press-info          on-join-info-press}]]
 
       (or (not role-permissions?) no-member-permission?)
       [rn/view {:style (style/request-to-join-button tags?)}
@@ -207,7 +214,7 @@
    :channel   48
    :separator 8})
 
-(def unusable-area-height
+(def unusable-area-height(def unusable-area-height
   (+ 32 11 safe-area/bottom))  ;;top page buttons, button's padding & safe area
 
 (defn- calc-scrollable-content
