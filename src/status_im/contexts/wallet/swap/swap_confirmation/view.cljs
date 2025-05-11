@@ -12,6 +12,7 @@
     [status-im.contexts.wallet.swap.swap-confirmation.style :as style]
     [utils.address :as address-utils]
     [utils.i18n :as i18n]
+    [utils.money :as money]
     [utils.re-frame :as rf]))
 
 (defn- on-close-action
@@ -134,9 +135,15 @@
 
 (defn- transaction-details
   []
-  (let [max-fees               (rf/sub [:wallet/wallet-swap-proposal-fee-fiat
+  (let [swap-proposal-fee      (rf/sub [:wallet/wallet-swap-proposal-fee-fiat
                                         constants/token-for-fees-symbol])
+        approval-gas-fee       (rf/sub [:wallet/approval-gas-fees])
+        approval-required?     (rf/sub [:wallet/swap-proposal-approval-required])
+        approval-status        (rf/sub [:wallet/swap-approval-transaction-status])
         currency-symbol        (rf/sub [:profile/currency-symbol])
+        max-fees               (if (and approval-required? (not= approval-status :confirmed))
+                                 (money/add approval-gas-fee swap-proposal-fee)
+                                 swap-proposal-fee)
         max-fees-formatted     (utils/fiat-formatted-for-ui
                                 currency-symbol
                                 max-fees)
