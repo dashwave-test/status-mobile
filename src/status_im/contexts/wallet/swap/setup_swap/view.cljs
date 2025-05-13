@@ -266,6 +266,7 @@
         receive-token-symbol     (:symbol asset-to-receive)
         receive-token-decimals   (:decimals asset-to-receive)
         amount-out-whole-number  (when amount-out
+                                   (when amount-out
                                    (number/hex->whole amount-out receive-token-decimals))
         amount-out-num           (if amount-out-whole-number
                                    (number/to-fixed amount-out-whole-number receive-token-decimals)
@@ -398,9 +399,9 @@
          :size   :paragraph-2
          :style  style/exchange-rate-crypto-label}
         (i18n/label :t/swap-exchange-rate-in-crypto
-                    {:receive-token-symbol (:symbol asset-to-receive)
+                    {:pay-token-symbol     (:symbol asset-to-pay)
                      :exchange-rate        swap-exchange-rate-crypto
-                     :pay-token-symbol     (:symbol asset-to-pay)})]
+                     :receive-token-symbol (:symbol asset-to-receive)})]
        [quo/text
         {:weight :medium
          :size   :paragraph-2
