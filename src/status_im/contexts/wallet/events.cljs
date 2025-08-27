@@ -29,6 +29,7 @@
     [utils.collection]
     [utils.ethereum.eip.eip55 :as eip55]
     [utils.i18n :as i18n]
+    [utils.money :as money]
     [utils.number]
     [utils.re-frame :as rf]
     [utils.security.core :as security]
@@ -344,6 +345,15 @@
   {:events [:wallet/scan-address-success]}
   [{:keys [db]} address]
   {:db (assoc-in db [:wallet :ui :scanned-address] address)})
+
+(rf/reg-event-fx
+ :wallet/send-to-address
+ (fn [{:keys [db]} [{:keys [address amount-in-wei preserve-from-account?]}]]
+   {:db (cond-> db
+          (not preserve-from-account?) (assoc-in [:wallet :send :from] nil)
+          true (assoc-in [:wallet :send :recipient] {:address address})
+          amount-in-wei (assoc-in [:wallet :send :amount] (money/to-string (money/bignumber amount-in-wei))))
+    :fx [[:dispatch [:navigate-to :screen/wallet.send-input-amount]]]}))
 
 (rf/defn clean-scanned-address
   {:events [:wallet/clean-scanned-address]}
