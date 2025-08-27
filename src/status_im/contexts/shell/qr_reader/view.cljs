@@ -10,7 +10,9 @@
             [status-im.feature-flags :as ff]
             [utils.address :as utils-address]
             [utils.debounce :as debounce]
+            [utils.ethereum.eip.eip681 :as eip681]
             [utils.i18n :as i18n]
+            [utils.money :as money]
             [utils.url :as url]))
 
 (def invalid-qr-toast
@@ -77,15 +79,18 @@
 
     (utils-address/supported-address? scanned-text)
     (when-let [address (utils-address/supported-address->eth-address scanned-text)]
-      (debounce/debounce-and-dispatch [:generic-scanner/scan-success address] 300)
-      (debounce/debounce-and-dispatch [:shell/change-tab :screen/wallet-stack] 300))
+      (debounce/debounce-and-dispatch [:wallet/send-to-address {:address address :preserve-from-account? false}] 300))
 
     (utils-address/eip-681-address? scanned-text)
-    (do
-      (debounce/debounce-and-dispatch [:generic-scanner/scan-success
-                                       (utils-address/eip-681-address->eth-address scanned-text)]
-                                      300)
-      (debounce/debounce-and-dispatch [:shell/change-tab :screen/wallet-stack] 300))
+    (let [parsed-uri (eip681/parse-uri scanned-text)
+          address    (:address parsed-uri)
+          amount     (:amount parsed-uri)
+          value      (:value parsed-uri)
+          amount-in-wei (cond
+                          amount (money/->wei :eth amount)
+                          value  (money/bignumber value)
+                          :else  nil)]
+      (debounce/debounce-and-dispatch [:wallet/send-to-address {:address address :amount-in-wei (when amount-in-wei (money/to-string amount-in-wei)) :preserve-from-account? false}] 300))
 
     (pairing-qr-code? scanned-text)
     ;; TODO: https://github.com/status-im/status-mobile/issues/18744
