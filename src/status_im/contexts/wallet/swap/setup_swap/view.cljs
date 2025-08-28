@@ -190,11 +190,6 @@
     (rn/use-unmount #(rf/dispatch [:wallet/clean-swap]))
     (rn/use-effect
      (fn []
-       (when native-token-proposal?
-         (request-swap-proposal-fee)))
-     [native-token-proposal?])
-    (rn/use-effect
-     (fn []
        (request-fetch-swap-proposal))
      [pay-input-amount])
     (rn/use-effect
