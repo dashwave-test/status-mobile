@@ -7,8 +7,29 @@
 
 (rf/reg-event-fx :communities/check-permissions-to-join-community-success
  (fn [{:keys [db]} [community-id based-on-client-selection? result]]
-   (let [token-permissions-check (cond-> result
-                                   based-on-client-selection? (assoc :based-on-client-selection? true))]
+   (let [active-networks (rf/sub [:wallet/active-networks])
+         token-permissions-check (let [roles (:roles result)
+                                       new-roles (map (fn [role]
+                                                        (let [criteria (:criteria role)
+                                                              new-criteria (map (fn [c]
+                                                                                  (let [token-reqs (:tokenRequirement c)
+                                                                                        new-token-reqs (map (fn [tr]
+                                                                                                               (let [chain-id (get-in tr [:criteria :chainId])
+                                                                                                                     active? (some #(= chain-id (:id %)) @active-networks)]
+                                                                                                                 (assoc tr :disabled? (not active?))))
+                                                                                                             token-reqs)]
+                                                                                    (assoc c :tokenRequirement new-token-reqs)))
+                                                                            criteria)]
+                                                          (assoc role :criteria new-criteria)))
+                                                      roles)
+                                       networks-not-supported? (->> new-roles
+                                                                    (mapcat (fn [role]
+                                                                              (mapcat :tokenRequirement (:criteria role))))
+                                                                    (some :disabled?))]
+                                   (-> result
+                                       (assoc :roles new-roles)
+                                       (assoc :networksNotSupported networks-not-supported?)
+                                       (cond-> based-on-client-selection? (assoc :based-on-client-selection? true))))]
      {:db (-> db
               (assoc-in [:communities/permissions-check community-id]
                         {:checking? false

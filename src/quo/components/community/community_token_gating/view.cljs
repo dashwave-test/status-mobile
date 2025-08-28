@@ -15,22 +15,24 @@
             [utils.i18n :as i18n]))
 
 (defn- token-view
-  [{:keys [collectible? img-src amount sufficient?] :as token}]
+  [{:keys [collectible? img-src amount sufficient? disabled?] :as token}]
   (let [token-symbol (:symbol token)]
     [rn/view {:style style/token-wrapper}
-     (if collectible?
-       [collectible-tag/view
-        {:collectible-name    token-symbol
-         :size                :size-24
-         :collectible-img-src img-src
-         :options             (when sufficient?
-                                :hold)}]
-       [token-tag/view
-        {:token-symbol  token-symbol
-         :size          :size-24
-         :token-value   amount
-         :token-img-src img-src
-         :options       (when sufficient? :hold)}])]))
+     (if disabled?
+       [text/text {:size :paragraph-2} (i18n/label :t/token-on-disabled-network)]
+       (if collectible?
+         [collectible-tag/view
+          {:collectible-name    token-symbol
+           :size                :size-24
+           :collectible-img-src img-src
+           :options             (when sufficient?
+                                  :hold)}]
+         [token-tag/view
+          {:token-symbol  token-symbol
+           :size          :size-24
+           :token-value   amount
+           :token-img-src img-src
+           :options       (when sufficient? :hold)}]))]))
 
 (defn- tokens-row
   [{:keys [theme tokens divider?]}]

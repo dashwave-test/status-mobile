@@ -2691,6 +2691,7 @@
   "token-details": "Token details",
   "token-gated-communities": "Token-gated communities",
   "token-gated-communities-info": "If you want to join a token-gated community, you need to meet the token requirements set by the community Owner.\n\nThe Status app automatically checks if you meet the community requirements. If you meet the requirements, the option to join the community is available.",
+  "token-on-disabled-network": "This token is on a disabled network. Please enable it to continue.",
   "token-master": "Token Master",
   "token-not-available-on-networks": "{{token-symbol}} is not available on {{networks}}.",
   "token-not-available-on-receiver-networks": "{{token-symbol}} is not available on the recipient’s desired networks. Proceed with caution.",
