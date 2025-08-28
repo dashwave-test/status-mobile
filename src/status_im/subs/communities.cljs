@@ -417,7 +417,7 @@
 (defn token-requirement->token
   [checking-permissions?
    token-images
-   {:keys [satisfied criteria]}]
+   {:keys [satisfied criteria disabled?]}]
   (let [sym           (:symbol criteria)
         amount-in-wei (:amountInWei criteria)
         decimals      (:decimals criteria)]
@@ -425,6 +425,7 @@
      :sufficient?  satisfied
      :collectible? (= (:type criteria) constants/community-token-type-erc721)
      :loading?     checking-permissions?
+     :disabled?    disabled?
      :amount       (money/to-fixed (money/token->unit amount-in-wei decimals))
      :img-src      (get token-images sym)}))
 
