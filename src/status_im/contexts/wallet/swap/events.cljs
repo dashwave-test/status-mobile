@@ -643,13 +643,9 @@
          relevant-fee-fields [:gas-amount :gas-fees :token-fees :approval-required
                               :approval-fee :approval-l-1-fee :bonder-fees]
          fee-data            (select-keys selected-route relevant-fee-fields)]
-     {:db (update-in db
-                     db-path/swap
-                     assoc
-                     :loading-swap-proposal-fee? false
-                     :swap-proposal
-                     (when-not (empty? best-routes)
-                       fee-data))})))
+     {:db (-> db
+              (assoc-in (conj db-path/swap :loading-swap-proposal-fee?) false)
+              (update-in (conj db-path/swap :swap-proposal) merge fee-data))})))
 
 (rf/reg-event-fx
  :wallet/swap-proposal-fee-error
